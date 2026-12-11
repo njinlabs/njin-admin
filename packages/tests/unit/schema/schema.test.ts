@@ -316,6 +316,56 @@ describe("a model with i18n", () => {
   });
 });
 
+describe("a language left empty", () => {
+  const perLanguage = (renderAs: string) => ({
+    type: "object",
+    propertyNames: { type: "string" },
+    additionalProperties: {
+      renderAs,
+      localized: true,
+      label: "Field",
+      type: "string",
+    },
+    localized: true,
+    label: "Field",
+  });
+  const { schema, form } = build({
+    type: "object",
+    properties: {
+      thumbnail: perLanguage("file"),
+      caption: perLanguage("text"),
+      title: perLanguage("text"),
+    },
+    required: ["title"],
+  });
+  const title = { id: "Halo" };
+
+  // An input registers its language in the form even when nothing is written in it.
+  test("passes in a field that is not required", () => {
+    for (const empty of [undefined, null]) {
+      const parsed = schema.safeParse({
+        title,
+        thumbnail: { id: empty },
+        caption: { id: empty },
+      });
+
+      expect(parsed.success).toBe(true);
+    }
+  });
+
+  test("is still refused in a required field", () => {
+    expect(schema.safeParse({ title: { id: undefined } }).success).toBe(false);
+  });
+
+  test("does not change how the field is drawn", () => {
+    expect(form.find((f) => f.key === "thumbnail")).toMatchObject({
+      type: "file",
+      localized: true,
+      required: false,
+    });
+  });
+});
+
 describe("localizedDefault", () => {
   const language = (extra: object) => ({
     type: "object",

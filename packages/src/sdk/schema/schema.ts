@@ -210,8 +210,13 @@ const transformField = (value: z.ZodType, perLocale = false): z.ZodType => {
   // other, and the map is rebuilt around that.
   const ofLocale = meta?.localized && perLocaleOf(original);
   if (ofLocale) {
+    const language = transformField(ofLocale, true);
+    // The form is validated before the empty languages are dropped, and an input nothing was
+    // written in holds undefined (null once cleared). A field nobody has to fill takes both.
     return rewrap(
-      z.record(z.string(), transformField(ofLocale, true)).meta(meta),
+      z
+        .record(z.string(), isRequired(value) ? language : language.nullish())
+        .meta(meta),
       withMeta,
       isNullable,
       isOptional,
