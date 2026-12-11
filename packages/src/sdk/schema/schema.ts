@@ -255,6 +255,23 @@ const transformField = (value: z.ZodType, perLocale = false): z.ZodType => {
     );
   }
 
+  // An emptied number or date input holds null: react-hook-form takes undefined as "never set"
+  // and would show the saved value again.
+  if (meta?.renderAs === "numeric" || meta?.renderAs === "datepicker") {
+    const filled =
+      meta.renderAs === "datepicker" && !perLocale && isRequired(value)
+        ? (original as z.ZodString).min(1, "Required")
+        : original;
+    const field = z
+      .preprocess(
+        (val) => (val === null ? undefined : val),
+        isOptional ? filled.optional() : filled,
+      )
+      .meta(meta);
+
+    return rewrap(field, withMeta, isNullable, isOptional);
+  }
+
   // A text the server needs must not be left empty: "" is not a value for it.
   if (
     !perLocale &&

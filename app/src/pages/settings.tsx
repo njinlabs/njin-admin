@@ -38,6 +38,7 @@ import { FormSkeleton } from "../components/form-skeleton";
 import { HeaderActions } from "../components/header-slot";
 import { LocaleTabs } from "../components/locale-tabs";
 import { ListError } from "../components/record-list";
+import { withCleared } from "../lib/cleared";
 import { client } from "../lib/client";
 import { optimizedImageSrc } from "../lib/file";
 import { withoutEmpty } from "../lib/localized";
@@ -176,7 +177,7 @@ const SettingsForm = ({
   // saved again.
   const submit = (publish: boolean) =>
     form.handleSubmit(async (values: Values) => {
-      const input = toInput(drawn, {
+      const filled = toInput(drawn, {
         ...values,
         ...Object.fromEntries(
           localized.map((key) => [
@@ -191,6 +192,7 @@ const SettingsForm = ({
           ]),
         ),
       });
+      const input = withCleared(drawn, filled, values, saved);
       update.reset();
       move.reset();
 

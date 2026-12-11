@@ -393,7 +393,7 @@ const FieldInput = ({
                 />
                 <NumberInput
                   value={field.value}
-                  onValueChange={field.onChange}
+                  onValueChange={(next) => field.onChange(next ?? null)}
                   invalid={invalid}
                   disabled={disabled}
                 />
@@ -444,7 +444,7 @@ const FieldInput = ({
                 />
                 <DatePicker
                   value={field.value}
-                  onChange={field.onChange}
+                  onChange={(next) => field.onChange(next ?? null)}
                   disabled={disabled}
                 />
                 {error}

@@ -51,6 +51,7 @@ import { FormSkeleton } from "../components/form-skeleton";
 import { HeaderActions, PageTitle } from "../components/header-slot";
 import { LocaleTabs } from "../components/locale-tabs";
 import { ListError } from "../components/record-list";
+import { withCleared } from "../lib/cleared";
 import { client } from "../lib/client";
 import { optimizedImageSrc } from "../lib/file";
 import { withoutEmpty } from "../lib/localized";
@@ -207,12 +208,17 @@ const ModelForm = ({
   // saved again.
   const submit = (publish: boolean) =>
     form.handleSubmit(async (values: Record<string, unknown>) => {
-      const input = toInput(drawn, {
-        ...values,
-        ...Object.fromEntries(
-          localized.map((key) => [key, withoutEmpty(values[key])]),
-        ),
-      });
+      const input = withCleared(
+        drawn,
+        toInput(drawn, {
+          ...values,
+          ...Object.fromEntries(
+            localized.map((key) => [key, withoutEmpty(values[key])]),
+          ),
+        }),
+        values,
+        record,
+      );
       create.reset();
       update.reset();
       move.reset();

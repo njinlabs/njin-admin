@@ -366,6 +366,43 @@ describe("a language left empty", () => {
   });
 });
 
+describe("an emptied number or date", () => {
+  const input = (renderAs: string, type: string) => ({
+    renderAs,
+    label: renderAs,
+    type,
+  });
+  const { schema, form } = build({
+    type: "object",
+    properties: {
+      views: input("numeric", "number"),
+      seen: input("datepicker", "string"),
+      price: input("numeric", "number"),
+    },
+    required: ["price"],
+  });
+
+  test("reads null as no value where the field is not required", () => {
+    const parsed = schema.safeParse({ views: null, seen: null, price: 1 });
+
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.views).toBeUndefined();
+    expect(parsed.data?.seen).toBeUndefined();
+  });
+
+  test("is still refused in a required field", () => {
+    expect(schema.safeParse({ price: null }).success).toBe(false);
+  });
+
+  test("keeps how the fields are drawn", () => {
+    expect(form.map((f) => [f.type, f.required])).toEqual([
+      ["numeric", false],
+      ["datepicker", false],
+      ["numeric", true],
+    ]);
+  });
+});
+
 describe("localizedDefault", () => {
   const language = (extra: object) => ({
     type: "object",
